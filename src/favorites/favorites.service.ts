@@ -15,6 +15,19 @@ export class FavoritesService {
     return favorites;
   }
 
+  async getPaginatedFavorites(userId: string, page: number, limit: number) {
+    const skip = (page - 1) * limit;
+    const total = await this.favoritesModel.countDocuments({ userId });
+
+    const favorites = await this.favoritesModel
+      .find({ userId: userId }).sort({_id: -1}).skip(skip).limit(limit);
+
+    return {
+      total,
+      favorites,
+    }
+  }
+
   async addFavorite(productId: string, userId: string) {
     const addToFavorite = await this.favoritesModel.create({
       productId,

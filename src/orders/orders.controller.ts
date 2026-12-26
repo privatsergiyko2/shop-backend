@@ -6,6 +6,7 @@ import {
   Req,
   UseGuards,
   Param,
+  Query,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
 import { JwtAuthGuard } from '../auth/jwt-auth/jwt-auth.guard';
@@ -37,7 +38,32 @@ export class OrdersController {
 
   @Get()
   @UseGuards(JwtAuthGuard)
-  findMyOrders(@Req() request: Request & { user: { userId: string } }) {
-    return this.orderService.findMyOrders(request.user.userId);
+  findMyOrders(
+    @Req() request: Request & { user: { userId: string } },
+    @Query('page') page: string,
+    @Query('limit') limit: string,
+    @Query('sort') sort: string,
+  ) {
+    const parsedPage = Number(page);
+    const parsedLimit = Number(limit);
+    const currentPage =
+      Number.isInteger(parsedPage) && parsedPage > 0
+        ? parsedPage
+        : 1;
+    const currentLimit =
+      Number.isInteger(parsedLimit) &&
+      parsedLimit > 0 &&
+      parsedLimit <= 100
+        ? parsedLimit
+        : 6;
+
+    const currentSort = sort === 'oldest' ? 'oldest' : 'newest';
+
+    return this.orderService.findMyOrders(
+      request.user.userId,
+      currentPage,
+      currentLimit,
+      currentSort
+    );
   }
 }

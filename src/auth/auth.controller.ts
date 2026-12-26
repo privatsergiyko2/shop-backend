@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { Post, Body } from '@nestjs/common';
@@ -19,9 +20,41 @@ import { AdminGuard } from './admin/admin.guard';
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+
+
+  @Get('users/paginated')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  getPaginatedUsers(
+    @Query('page') page: string,
+    @Query('limit') limit: string,
+  ) {
+    const parsedPage = Number(page);
+    const parsedLimit = Number(limit);
+
+    const currentPage =
+      Number.isInteger(parsedPage) && parsedPage > 0
+        ? parsedPage
+        : 1;
+
+    const currentLimit =
+      Number.isInteger(parsedLimit) &&
+      parsedLimit > 0 &&
+      parsedLimit <= 100
+        ? parsedLimit
+        : 15;
+
+    return this.authService.getPaginatedUsers(currentPage, currentLimit);
+
+  }
+
   @Post('register')
   register(@Body() user: RegisterDto) {
-    return this.authService.register(user.name, user.email, user.password);
+    return this.authService.register(
+      user.name,
+      user.email,
+      user.password
+    );
   }
 
   @Post('login')

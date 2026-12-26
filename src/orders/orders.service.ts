@@ -84,12 +84,32 @@ export class OrdersService {
       throw new ForbiddenException('Access denied');
     }
 
-    return {
-      paymentStatus: order.paymentStatus,
-    };
+    return order;
   }
 
-  async findMyOrders(userId: string) {
-    return this.orderModel.find({ userId: userId }).sort({ createdAt: -1 });
+  async findMyOrders(
+    userId: string,
+    page: number = 1,
+    limit: number = 6,
+    sort: 'newest' | 'oldest' = 'newest',
+  ) {
+
+      const skip = (page - 1) * limit;
+
+      const total = await this.orderModel.countDocuments({ userId: userId });
+
+      const sortDirection: 1 | -1 = sort === 'oldest' ? 1 : -1;
+
+      const orders = await this.orderModel
+        .find({ userId: userId })
+        .sort({ createdAt: sortDirection, _id: sortDirection })
+        .limit(limit)
+        .skip(skip);
+
+      return {
+        total,
+        orders,
+      };
+    }
   }
-}
+

@@ -19,6 +19,25 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
+
+  async getPaginatedUsers(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+
+    const total = await this.userModel.countDocuments({});
+
+    const users = await this.userModel
+      .find({})
+      .sort({ _id: -1 })
+      .skip(skip)
+      .limit(limit)
+      .select('_id name email role');
+
+    return {
+      total,
+      users
+    };
+  }
+
   async register(name: string, email: string, password: string) {
     const existingUser = await this.userModel.findOne({ email: email });
     if (existingUser) {
